@@ -12,6 +12,8 @@ concurrency:
 jobs:
   releaser:
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
     steps:
       - name: Clean up
         run: |
@@ -42,12 +44,13 @@ jobs:
 
       - name: setup release environment
         run: |-
-          echo 'GITHUB_TOKEN=${{secrets.GH_PERSONAL_ACCESS_TOKEN}}' > .release-env
+          echo 'GITHUB_TOKEN=${{ secrets.GH_PERSONAL_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}' > .release-env
 
       - name: goreleaser release
         run: make release
 
       - name: Cache local Maven repository
+        if: false
         id: cache-maven
         uses: actions/cache@v3
         with:
@@ -57,9 +60,11 @@ jobs:
             ${{ runner.os }}-maven-
 
       - name: Chown go module cache
+        if: false
         run: sudo chown -R $USER $HOME/go/pkg/mod
 
       - name: Build SDK
+        if: false
         run: |
           set -e
           make -C sdk/java package-all
@@ -69,6 +74,7 @@ jobs:
           echo "JUICEFS_VERSION=${JUICEFS_VERSION}" >> "$GITHUB_ENV"
 
       - name: Upload SDK
+        if: false
         uses: softprops/action-gh-release@v1
         with:
           files: |
@@ -77,6 +83,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish package
+        if: false
         run: mvn -f sdk/java/pom.xml deploy -DskipTests
         env:
           MAVEN_USERNAME: ${{ secrets.OSSRH_USERNAME }}

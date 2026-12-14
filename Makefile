@@ -100,6 +100,7 @@ release:
 		-e REVISIONDATE=$(REVISIONDATE) \
 		-e PRIVATE_KEY=${PRIVATE_KEY} \
 		--env-file .release-env \
+		-e GOTOOLCHAIN=go1.25.10 \
 		-v ~/go/pkg/mod:/go/pkg/mod \
 		-v `pwd`:/go/src/github.com/juicedata/juicefs \
 		-v /var/run/docker.sock:/var/run/docker.sock \
